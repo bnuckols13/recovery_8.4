@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teen Recovery Support Group: Building Empathy & Connection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 300px;
+            z-index: 9999;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .debug-panel h4 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .debug-log {
+            margin-bottom: 5px;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .debug-success { background: rgba(76, 175, 80, 0.3); }
+        .debug-error { background: rgba(244, 67, 54, 0.3); }
+        .debug-info { background: rgba(33, 150, 243, 0.3); }
+        .debug-warning { background: rgba(255, 152, 0, 0.3); }
+
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .session-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .phase-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .phase-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .phase-header:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .phase-header h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .phase-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .phase-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .emoji-card {
+            background: white;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.8em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .emoji-card:hover {
+            transform: scale(1.08) rotate(2deg);
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .emoji-card.selected {
+            border-color: #f093fb;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: scale(1.15) rotate(-2deg);
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.5);
+        }
+
+        .emoji-card small {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.6em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .category-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-card p {
+            margin-bottom: 15px;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .category-options {
+            list-style: none;
+        }
+
+        .category-options li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+
+        .category-options li:hover {
+            padding-left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .empathy-equation {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 25px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .empathy-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .empathy-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .empathy-box h4 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .emotion-detective {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .emotion-faces {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .emotion-face {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .emotion-face:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .emotion-face .emoji {
+            font-size: 3.5em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .scenario-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 6px solid #f093fb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .scenario-card h4 {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-quote {
+            font-style: italic;
+            color: #5d4037;
+            font-size: 1.1em;
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .response-area {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .response-area label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .response-area textarea {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .response-area textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .commitment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .commitment-option {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .commitment-option:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .commitment-option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            transform: scale(1.05);
+        }
+
+        .floating-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #cbd5e0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-dot.active {
+            background: #667eea;
+            transform: scale(1.4);
+        }
+
+        .nav-dot:hover {
+            transform: scale(1.2);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+            border-left: 5px solid #00b894;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 5px solid #fdcb6e;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+
+        .closing-ceremony {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .wave-button {
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 2.5em;
+            padding: 20px 30px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .wave-button:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .emoji-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .empathy-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .debug-panel {
+                position: relative;
+                margin-bottom: 20px;
+                top: auto;
+                right: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug Panel -->
+    <div class="debug-panel" id="debugPanel">
+        <h4>🔧 Debug Console</h4>
+        <div id="debugLog"></div>
+        <button onclick="toggleDebugPanel()" style="margin-top: 10px; padding: 5px 10px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">Hide Debug</button>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🌈 Teen Recovery Support Group</h1>
+            <p>Building Empathy & Connection</p>
+            <div class="session-info">
+                <div class="info-badge">🎯 Ages 14-17</div>
+                <div class="info-badge">⏱️ 60 minutes</div>
+                <div class="info-badge">💻 Virtual Session</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Phase 1: Grounding -->
+        <div class="phase-container" data-phase="1">
+            <div class="phase-header" onclick="debugTogglePhase(1)">
+                <h2>🌤️ Phase 1: Grounding - "Emoji Weather Report"</h2>
+                <div class="timer" id="timer1">8 min</div>
+            </div>
+            <div class="phase-content" id="phase1">
+                <p style="font-size: 1.2em; margin-bottom: 25px; color: #4a5568;"><strong>Let's start by checking in with ourselves using emojis! How's your internal weather today?</strong></p>
+                
+                <p style="margin-bottom: 20px; font-size: 1.1em;">Pick 2-3 emojis that represent your internal weather right now. Notice where you feel that weather in your body - maybe stormy feels tight in your chest, or sunny feels warm in your stomach.</p>
+                
+                <div class="emoji-grid" id="weatherEmojis">
+                    <div class="emoji-card" data-emoji="☀️">☀️<br><small>Sunny/Bright</small></div>
+                    <div class="emoji-card" data-emoji="⛅">⛅<br><small>Partly Cloudy</small></div>
+                    <div class="emoji-card" data-emoji="☁️">☁️<br><small>Cloudy/Gray</small></div>
+                    <div class="emoji-card" data-emoji="🌧️">🌧️<br><small>Rainy/Sad</small></div>
+                    <div class="emoji-card" data-emoji="⛈️">⛈️<br><small>Stormy/Intense</small></div>
+                    <div class="emoji-card" data-emoji="🌈">🌈<br><small>Rainbow/Hope</small></div>
+                    <div class="emoji-card" data-emoji="❄️">❄️<br><small>Snowy/Calm</small></div>
+                    <div class="emoji-card" data-emoji="🌪️">🌪️<br><small>Tornado/Chaos</small></div>
+                    <div class="emoji-card" data-emoji="🌊">🌊<br><small>Waves/Flowing</small></div>
+                    <div class="emoji-card" data-emoji="🔥">🔥<br><small>Fire/Passionate</small></div>
+                    <div class="emoji-card" data-emoji="🌙">🌙<br><small>Nighttime/Quiet</small></div>
+                    <div class="emoji-card" data-emoji="⭐">⭐<br><small>Starry/Magical</small></div>
+                    <div class="emoji-card" data-emoji="🌅">🌅<br><small>Dawn/New Start</small></div>
+                    <div class="emoji-card" data-emoji="🌄">🌄<br><small>Mountain/Steady</small></div>
+                    <div class="emoji-card" data-emoji="🌸">🌸<br><small>Spring/Growing</small></div>
+                    <div class="emoji-card" data-emoji="🍂">🍂<br><small>Fall/Change</small></div>
+                </div>
+                
+                <div class="response-area">
+                    <label for="weatherReflection"><strong>Where do you feel this weather in your body? What does it want you to know?</strong></label>
+                    <textarea id="weatherReflection" placeholder="Maybe stormy feels tight in your chest, or sunny feels warm in your stomach... Take a moment to really notice what your body is telling you."></textarea>
+                </div>
+                
+                <div class="highlight-box">
+                    <p><strong>💚 Remember:</strong> Whatever weather you're experiencing is welcome here. Weather changes, and so do feelings. You're exactly where you need to be right now.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2: Check-In -->
+        <div class="phase-container" data-phase="2">
+            <div class="phase-header" onclick="debugTogglePhase(2)">
+                <h2>🍽️ Phase 2: Check-In - "Connection Menu"</h2>
+                <div class="timer" id="timer2">12 min</div>
+            </div>
+            <div class="phase-content" id="phase2">
+                <p style="font-size: 1.2em; margin-bottom: 25px; color: #4a5568;"><strong>Choose any category that feels right for you today. You might pick one, or mix and match. Share as much or as little as feels good.</strong></p>
+                
+                <div class="category-grid">
+                    <div class="category-card" onclick="selectCategory(1)">
+                        <h3>⚡ Energy Level</h3>
+                        <p>"My energy today feels like..."</p>
+                        <ul class="category-options">
+                            <li>🦥 A sloth hanging out (low, need rest)</li>
+                            <li>🐕 A golden retriever ready to play (excited, bouncy)</li>
+                            <li>🐱 A cat deciding whether to nap or explore (in-between)</li>
+                            <li>🐦 A hummingbird buzzing around (high, jittery)</li>
+                            <li>🐢 A turtle taking it slow (steady, careful)</li>
+                            <li>🦋 A butterfly floating gently (peaceful, light)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory(2)">
+                        <h3>🧠 What's Taking Up Brain Space</h3>
+                        <p>"The thing that keeps showing up in my thoughts is..."</p>
+                        <ul class="category-options">
+                            <li>Worries about school/grades/future</li>
+                            <li>Friend drama or feeling left out</li>
+                            <li>Family stress or tension</li>
+                            <li>Body image or appearance thoughts</li>
+                            <li>Food/eating related anxiety</li>
+                            <li>Excitement about something coming up</li>
+                            <li>Confusion about a situation I'm navigating</li>
+                            <li>Missing someone or something from before</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory(3)">
+                        <h3>💪 Recovery Wins & Struggles</h3>
+                        <p>"In my recovery journey lately..."</p>
+                        <ul class="category-options">
+                            <li>I'm proud of myself for trying something new</li>
+                            <li>I'm finding it hard to challenge negative thoughts</li>
+                            <li>I notice I'm getting better at asking for help</li>
+                            <li>I could use support with meal times</li>
+                            <li>I'm learning to be gentler with myself</li>
+                            <li>I'm struggling with comparison to others</li>
+                            <li>I'm celebrating small victories more</li>
+                            <li>I'm working on trusting my body signals</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory(4)">
+                        <h3>🤝 What I Need Today</h3>
+                        <p>"What would help me most right now is..."</p>
+                        <ul class="category-options">
+                            <li>To feel understood and not judged</li>
+                            <li>To laugh about something and feel lighter</li>
+                            <li>To learn something new about myself</li>
+                            <li>To feel less alone in my struggles</li>
+                            <li>To have hope that things can get better</li>
+                            <li>To feel seen for who I really am</li>
+                            <li>To connect with others who get it</li>
+                            <li>To remember my strength and progress</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="response-area">
+                    <label for="connectionReflection"><strong>Share your connection menu choices (you can write about any or all categories):</strong></label>
+                    <textarea id="connectionReflection" placeholder="Feel free to share from any categories that resonate with you today. There's no pressure to share everything - just what feels right."></textarea>
+                </div>
+                
+                <div class="highlight-box">
+                    <p><strong>🌟 Group Wisdom:</strong> Notice what you have in common with others. Your experience matters and helps others feel less alone too.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3: Learning -->
+        <div class="phase-container" data-phase="3">
+            <div class="phase-header" onclick="debugTogglePhase(3)">
+                <h2>🦸 Phase 3: Learning - "The Empathy Superpower"</h2>
+                <div class="timer" id="timer3">15 min</div>
+            </div>
+            <div class="phase-content" id="phase3">
+                <p style="font-size: 1.2em; margin-bottom: 25px; color: #4a5568;"><strong>I heard so many of you sharing about wanting to feel understood and less alone. That tells me we're ready to explore one of our most powerful tools for connection - empathy.</strong></p>
+                
+                <div class="empathy-equation">
+                    <h3 style="color: #2d3436; margin-bottom: 20px; text-align: center;">🧠 The Empathy Equation</h3>
+                    <div class="empathy-comparison">
+                        <div class="empathy-box">
+                            <h4 style="color: #00b894;">💚 Empathy = "I feel WITH you"</h4>
+                            <p>Stepping into someone's shoes</p>
+                            <p><em>Climbing down into the hole with them</em></p>
+                        </div>
+                        <div class="empathy-box">
+                            <h4 style="color: #fdcb6e;">💛 Sympathy = "I feel BAD FOR you"</h4>
+                            <p>Looking down from above</p>
+                            <p><em>Calling down into the hole from safe ground</em></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 30px 0 20px 0;">🔍 The "WHAT" Skill - Emotion Detective</h3>
+                <p style="margin-bottom: 20px; font-size: 1.1em;"><em>"What is this person feeling?"</em></p>
+                
+                <div class="emotion-detective">
+                    <h4 style="margin-bottom: 15px;">Practice: What emotions do you see? Click to guess!</h4>
+                    <div class="emotion-faces">
+                        <div class="emotion-face" onclick="guessEmotion('happy')">
+                            <span class="emoji">😊</span>
+                            <small>Click to guess!</small>
+                        </div>
+                        <div class="emotion-face" onclick="guessEmotion('frustrated')">
+                            <span class="emoji">😤</span>
+                            <small>Click to guess!</small>
+                        </div>
+                        <div class="emotion-face" onclick="guessEmotion('anxious')">
+                            <span class="emoji">😰</span>
+                            <small>Click to guess!</small>
+                        </div>
+                        <div class="emotion-face" onclick="guessEmotion('proud')">
+                            <span class="emoji">😌</span>
+                            <small>Click to guess!</small>
+                        </div>
+                        <div class="emotion-face" onclick="guessEmotion('overwhelmed')">
+                            <span class="emoji">😵‍💫</span>
+                            <small>Click to guess!</small>
+                        </div>
+                        <div class="emotion-face" onclick="guessEmotion('hopeful')">
+                            <span class="emoji">🤗</span>
+                            <small>Click to guess!</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 30px 0 20px 0;">🌉 The "HOW" Skill - Experience Translator</h3>
+                <p style="margin-bottom: 20px; font-size: 1.1em;"><em>"How might I understand this feeling?"</em></p>
+                
+                <div class="response-area">
+                    <label for="empathyReflection"><strong>Complete these empathy bridge sentences:</strong></label>
+                    <textarea id="empathyReflection" placeholder="If I were in that situation, I might feel...
+
+A time I felt something similar was...
+
+This reminds me of when...
+
+What I would want someone to understand about that feeling is..."></textarea>
+                </div>
+                
+                <div class="highlight-box">
+                    <h4 style="color: #00695c; margin-bottom: 15px;">🎯 Why Empathy Matters in Recovery:</h4>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="margin: 10px 0;">🔗 <strong>Reduces isolation:</strong> "I'm not the only one struggling"</li>
+                        <li style="margin: 10px 0;">🤝 <strong>Builds support:</strong> "Someone gets what I'm going through"</li>
+                        <li style="margin: 10px 0;">💚 <strong>Heals shame:</strong> "My feelings make sense"</li>
+                        <li style="margin: 10px 0;">🌅 <strong>Creates hope:</strong> "Others have gotten through this"</li>
+                        <li style="margin: 10px 0;">🌱 <strong>Builds connection:</strong> "I belong in this community"</li>
+                    </ul>
+                </div>
+                
+                <div class="warning-box">
+                    <p><strong>💭 Real Talk:</strong> Empathy can feel scary at first - like you'll get overwhelmed by other people's feelings. But actually, empathy helps us feel less alone with our own big feelings. It's like having emotional training wheels until we get stronger.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 4: Application -->
+        <div class="phase-container" data-phase="4">
+            <div class="phase-header" onclick="debugTogglePhase(4)">
+                <h2>🎯 Phase 4: Application - "Empathy in Action"</h2>
+                <div class="timer" id="timer4">18 min</div>
+            </div>
+            <div class="phase-content" id="phase4">
+                <p style="font-size: 1.2em; margin-bottom: 25px; color: #4a5568;"><strong>Let's practice using our empathy skills with real situations that teens in recovery often face. Pick one that feels relevant or interesting to you.</strong></p>
+                
+                <div class="scenario-card" onclick="selectScenario(1)">
+                    <h4>📚 School/Academic Pressure</h4>
+                    <div class="scenario-quote">"I can't eat lunch at school anymore. Everyone's watching what I eat and I feel so anxious I want to throw up. I end up hiding in the bathroom instead of going to the cafeteria."</div>
+                </div>
+                
+                <div class="scenario-card" onclick="selectScenario(2)">
+                    <h4>👨‍👩‍👧‍👦 Family Dynamics</h4>
+                    <div class="scenario-quote">"My parents keep commenting on my food choices and asking if I'm 'eating enough' or 'eating too much.' I feel like I can't do anything right and I just want them to trust me and stop watching me like I'm going to break."</div>
+                </div>
+                
+                <div class="scenario-card" onclick="selectScenario(3)">
+                    <h4>👫 Peer Relationships</h4>
+                    <div class="scenario-quote">"I feel like I'm losing all my friends because I can't do the things we used to do together - like going out to eat or hanging out without food anxiety. I feel so left out and different, like I'm not fun anymore."</div>
+                </div>
+                
+                <div class="scenario-card" onclick="selectScenario(4)">
+                    <h4>🪞 Body/Self-Image Struggles</h4>
+                    <div class="scenario-quote">"I looked in the mirror this morning and felt disgusted with myself. I know I'm supposed to be 'body positive' but I just hate what I see. I feel like I'm failing at recovery because I can't love my body yet."</div>
+                </div>
+                
+                <div class="scenario-card" onclick="selectScenario(5)">
+                    <h4>💭 Internal Recovery Voice</h4>
+                    <div class="scenario-quote">"There's this voice in my head that tells me I'm not sick enough, not trying hard enough, not recovering the right way. I feel like a fraud in treatment and like everyone else deserves help more than I do."</div>
+                </div>
+                
+                <div id="empathyPractice" class="hidden" style="background: #f8fafc; padding: 30px; border-radius: 20px; margin: 25px 0;">
+                    <h3 style="margin-bottom: 25px;">🔍 Empathy Practice Steps:</h3>
+                    
+                    <div class="response-area">
+                        <label for="emotionDetective"><strong>1. Emotion Detective:</strong> What emotions do you hear in this person's experience?</label>
+                        <textarea id="emotionDetective" placeholder="I hear feelings of... (anxiety, shame, loneliness, frustration, fear, sadness, anger, hopelessness, etc.)"></textarea>
+                    </div>
+                    
+                    <div class="response-area">
+                        <label for="experienceTranslator"><strong>2. Experience Translator:</strong> How might you connect with these feelings?</label>
+                        <textarea id="experienceTranslator" placeholder="I can relate because... (share a time you felt similar, even if the situation was different)"></textarea>
+                    </div>
+                    
+                    <div class="response-area">
+                        <label for="empathicResponse"><strong>3. Empathic Response:</strong> What would you want this person to know?</label>
+                        <textarea id="empathicResponse" placeholder="I would want them to know... (focus on understanding and validation, not advice)"></textarea>
+                    </div>
+                    
+                    <div class="response-area">
+                        <label for="groupWisdom"><strong>4. Group Wisdom:</strong> What would be helpful vs. not helpful to say?</label>
+                        <textarea id="groupWisdom" placeholder="Helpful responses might be... 
+
+Not helpful would be... (things like 'just think positive' or 'it could be worse')"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 5: Check-Out -->
+        <div class="phase-container" data-phase="5">
+            <div class="phase-header" onclick="debugTogglePhase(5)">
+                <h2>🎉 Phase 5: Check-Out - "Empathy Commitment Ceremony"</h2>
+                <div class="timer" id="timer5">7 min</div>
+            </div>
+            <div class="phase-content" id="phase5">
+                <h3 style="margin-bottom: 20px;">✨ Personal Integration</h3>
+                <div class="response-area">
+                    <label for="takeaway"><strong>Complete this sentence: "One thing I'm taking away about empathy is..."</strong></label>
+                    <textarea id="takeaway" placeholder="One thing I'm taking away about empathy is... (how it works, how it feels, how it might help, etc.)"></textarea>
+                </div>
+                
+                <h3 style="margin-bottom: 20px;">💝 Peer Appreciation Circle</h3>
+                <div class="response-area">
+                    <label for="appreciation"><strong>Send appreciation to someone in the group (you can use their initials):</strong></label>
+                    <textarea id="appreciation" placeholder="Thank you [initials] for understanding when I shared about... 
+
+OR 
+
+I felt seen when [initials] said...
+
+OR
+
+[Initials], your story about ___ helped me feel less alone with ___"></textarea>
+                </div>
+                
+                <h3 style="margin-bottom: 20px;">🤝 Commitment to Practice</h3>
+                <p style="margin-bottom: 20px; font-size: 1.1em;"><strong>Between now and next group, I'm going to practice empathy by... (select all that feel right)</strong></p>
+                
+                <div class="commitment-grid">
+                    <div class="commitment-option" onclick="selectCommitment(1)">
+                        <strong>👂 Active Listening</strong><br><br>
+                        Really listening when someone talks to me, not just waiting for my turn to speak
+                    </div>
+                    <div class="commitment-option" onclick="selectCommitment(2)">
+                        <strong>❓ Deeper Questions</strong><br><br>
+                        Asking "How are you feeling?" instead of just "How are you?"
+                    </div>
+                    <div class="commitment-option" onclick="selectCommitment(3)">
+                        <strong>🤔 Understanding Over Judging</strong><br><br>
+                        Noticing when I judge others and trying to understand instead
+                    </div>
+                    <div class="commitment-option" onclick="selectCommitment(4)">
+                        <strong>💚 Self-Empathy</strong><br><br>
+                        Being empathetic with myself when I struggle, like I would with a friend
+                    </div>
+                    <div class="commitment-option" onclick="selectCommitment(5)">
+                        <strong>🌉 Emotional Bridge Building</strong><br><br>
+                        When someone shares something hard, I'll try to connect with how they might feel
+                    </div>
+                    <div class="commitment-option" onclick="selectCommitment(6)">
+                        <strong>🙋‍♀️ Vulnerable Sharing</strong><br><br>
+                        Sharing something real with someone I trust to practice connection
+                    </div>
+                </div>
+                
+                <div class="closing-ceremony">
+                    <h3 style="margin-bottom: 20px;">👋 Virtual Circle Closing</h3>
+                    <p style="font-size: 1.2em; margin-bottom: 20px;">Wave at your camera - this is our group sending you empathy and support into your week!</p>
+                    <button class="btn wave-button" onclick="wave()">👋</button>
+                    <p style="margin-top: 20px; font-style: italic;">Remember: You belong here. Your story matters. Empathy is your superpower.</p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="completeSession()">🌈 Complete Session</button>
+                    <button class="btn btn-secondary" onclick="downloadNotes()">📝 Download My Notes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Navigation -->
+        <div class="floating-nav">
+            <div class="nav-dot active" onclick="debugGoToPhase(1)" title="Grounding"></div>
+            <div class="nav-dot" onclick="debugGoToPhase(2)" title="Check-In"></div>
+            <div class="nav-dot" onclick="debugGoToPhase(3)" title="Learning"></div>
+            <div class="nav-dot" onclick="debugGoToPhase(4)" title="Application"></div>
+            <div class="nav-dot" onclick="debugGoToPhase(5)" title="Check-Out"></div>
+        </div>
+    </div>
+
+    <script>
+        // Debug logging system
+        const debugLog = document.getElementById('debugLog');
+        let debugVisible = true;
+
+        function addDebugLog(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `debug-log debug-${type}`;
+            logEntry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            debugLog.appendChild(logEntry);
+            
+            while (debugLog.children.length > 10) {
+                debugLog.removeChild(debugLog.firstChild);
+            }
+            
+            debugLog.scrollTop = debugLog.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function toggleDebugPanel() {
+            const panel = document.getElementById('debugPanel');
+            debugVisible = !debugVisible;
+            panel.style.display = debugVisible ? 'block' : 'none';
+        }
+
+        // App variables
+        let currentPhase = 1;
+        let selectedEmojis = [];
+        let selectedCommitments = [];
+        let sessionStartTime = Date.now();
+
+        // Enhanced debugging functions
+        function debugTogglePhase(phaseNumber) {
+            addDebugLog(`Attempting to toggle to phase ${phaseNumber}`, 'info');
+            
+            try {
+                const allPhaseContents = document.querySelectorAll('.phase-content');
+                addDebugLog(`Found ${allPhaseContents.length} phase content elements`, 'info');
+                
+                allPhaseContents.forEach((content, index) => {
+                    content.classList.remove('active');
+                });
+                
+                const navDots = document.querySelectorAll('.nav-dot');
+                navDots.forEach((dot) => {
+                    dot.classList.remove('active');
+                });
+                
+                const targetPhaseElement = document.getElementById(`phase${phaseNumber}`);
+                if (targetPhaseElement) {
+                    targetPhaseElement.classList.add('active');
+                    addDebugLog(`Successfully activated phase ${phaseNumber}`, 'success');
+                } else {
+                    addDebugLog(`ERROR: Could not find phase element: phase${phaseNumber}`, 'error');
+                    return;
+                }
+                
+                if (navDots[phaseNumber - 1]) {
+                    navDots[phaseNumber - 1].classList.add('active');
+                }
+                
+                currentPhase = phaseNumber;
+                updateProgress();
+                
+            } catch (error) {
+                addDebugLog(`ERROR in debugTogglePhase: ${error.message}`, 'error');
+            }
+        }
+
+        function debugGoToPhase(phaseNumber) {
+            addDebugLog(`Navigation clicked for phase ${phaseNumber}`, 'info');
+            debugTogglePhase(phaseNumber);
+            
+            const phaseContainer = document.querySelector(`.phase-container[data-phase="${phaseNumber}"]`);
+            if (phaseContainer) {
+                phaseContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function updateProgress() {
+            try {
+                const progress = (currentPhase / 5) * 100;
+                const progressFill = document.getElementById('progressFill');
+                if (progressFill) {
+                    progressFill.style.width = `${progress}%`;
+                    addDebugLog(`Progress updated to ${progress}%`, 'success');
+                }
+            } catch (error) {
+                addDebugLog(`ERROR in updateProgress: ${error.message}`, 'error');
+            }
+        }
+
+        function selectCategory(categoryNumber) {
+            addDebugLog(`Category ${categoryNumber} selected`, 'info');
+            
+            try {
+                const categories = document.querySelectorAll('.category-card');
+                if (categories[categoryNumber - 1]) {
+                    const category = categories[categoryNumber - 1];
+                    category.style.transform = 'scale(1.05)';
+                    
+                    setTimeout(() => {
+                        category.style.transform = '';
+                    }, 300);
+                    
+                    addDebugLog(`Category ${categoryNumber} animation applied`, 'success');
+                }
+            } catch (error) {
+                addDebugLog(`ERROR in selectCategory: ${error.message}`, 'error');
+            }
+        }
+
+        function guessEmotion(emotion) {
+            const emotions = {
+                'happy': 'Happy/Joyful/Content',
+                'frustrated': 'Frustrated/Angry/Irritated',
+                'anxious': 'Anxious/Worried/Scared',
+                'proud': 'Proud/Accomplished/Confident',
+                'overwhelmed': 'Overwhelmed/Scattered/Too Much',
+                'hopeful': 'Hopeful/Optimistic/Caring'
+            };
+            
+            addDebugLog(`Emotion guessed: ${emotion}`, 'info');
+            alert(`Great observation! This person might be feeling: ${emotions[emotion]}\n\nWhat clues helped you figure that out? Facial expression? Body language? Context?`);
+        }
+
+        function selectScenario(scenarioNumber) {
+            addDebugLog(`Scenario ${scenarioNumber} selected`, 'info');
+            
+            const empathyPractice = document.getElementById('empathyPractice');
+            if (empathyPractice) {
+                empathyPractice.classList.remove('hidden');
+            }
+            
+            document.querySelectorAll('.scenario-card').forEach(card => {
+                card.style.border = '2px solid transparent';
+            });
+            
+            const scenarios = document.querySelectorAll('.scenario-card');
+            if (scenarios[scenarioNumber - 1]) {
+                scenarios[scenarioNumber - 1].style.border = '3px solid #667eea';
+            }
+            
+            setTimeout(() => {
+                const empathyPracticeEl = document.getElementById('empathyPractice');
+                if (empathyPracticeEl) {
+                    empathyPracticeEl.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 300);
+        }
+
+        function selectCommitment(commitmentNumber) {
+            addDebugLog(`Commitment ${commitmentNumber} toggled`, 'info');
+            
+            const commitmentCards = document.querySelectorAll('.commitment-option');
+            const card = commitmentCards[commitmentNumber - 1];
+            
+            if (card) {
+                if (card.classList.contains('selected')) {
+                    card.classList.remove('selected');
+                    selectedCommitments = selectedCommitments.filter(c => c !== commitmentNumber);
+                } else {
+                    card.classList.add('selected');
+                    selectedCommitments.push(commitmentNumber);
+                }
+                addDebugLog(`Selected commitments: ${selectedCommitments.join(', ')}`, 'info');
+            }
+        }
+
+        function setupEmojiSelection() {
+            addDebugLog('Setting up emoji selection listeners', 'info');
+            
+            const emojiCards = document.querySelectorAll('#weatherEmojis .emoji-card');
+            addDebugLog(`Found ${emojiCards.length} emoji cards`, 'info');
+            
+            emojiCards.forEach((card) => {
+                card.addEventListener('click', function() {
+                    const emoji = this.dataset.emoji;
+                    addDebugLog(`Emoji clicked: ${emoji}`, 'info');
+                    
+                    if (selectedEmojis.includes(emoji)) {
+                        selectedEmojis = selectedEmojis.filter(e => e !== emoji);
+                        this.classList.remove('selected');
+                        addDebugLog(`Deselected emoji: ${emoji}`, 'success');
+                    } else if (selectedEmojis.length < 3) {
+                        selectedEmojis.push(emoji);
+                        this.classList.add('selected');
+                        addDebugLog(`Selected emoji: ${emoji}`, 'success');
+                    } else {
+                        addDebugLog('Maximum 3 emojis already selected', 'warning');
+                        alert('Please select up to 3 emojis only. You can deselect one first if you want to choose a different one.');
+                    }
+                    
+                    addDebugLog(`Currently selected emojis: ${selectedEmojis.join(', ')}`, 'info');
+                });
+            });
+        }
+
+        function wave() {
+            const button = event.target;
+            button.style.transform = 'scale(1.3) rotate(20deg)';
+            button.textContent = '👋✨';
+            
+            setTimeout(() => {
+                button.style.transform = 'scale(1.2) rotate(-20deg)';
+            }, 200);
+            
+            setTimeout(() => {
+                button.style.transform = '';
+                button.textContent = '👋';
+            }, 400);
+            
+            setTimeout(() => {
+                alert('🌈 Thank you for being part of our group! Your presence, your story, and your empathy make a real difference. You belong here, and you\'re stronger than you know. 💚');
+            }, 600);
+        }
+
+        function completeSession() {
+            const endTime = Date.now();
+            const sessionDuration = Math.round((endTime - sessionStartTime) / 1000 / 60);
+            
+            let completionMessage = `🎉 Congratulations! You've completed the Teen Recovery Support Group session!\n\n`;
+            completionMessage += `⏱️ Session Duration: ${sessionDuration} minutes\n`;
+            completionMessage += `🌤️ Weather Emojis Selected: ${selectedEmojis.join(' ')}\n`;
+            completionMessage += `🤝 Empathy Commitments Made: ${selectedCommitments.length}\n\n`;
+            completionMessage += `Remember: Empathy is a superpower that gets stronger with practice. You've got this! 💪\n\n`;
+            completionMessage += `Your story matters. You belong. You are not alone. 🌈\n\n`;
+            completionMessage += `See you at the next group session!`;
+            
+            alert(completionMessage);
+        }
+
+        function downloadNotes() {
+            // Collect all user inputs
+            const notes = {
+                sessionDate: new Date().toLocaleDateString(),
+                weatherEmojis: selectedEmojis,
+                weatherReflection: document.getElementById('weatherReflection')?.value || '',
+                connectionReflection: document.getElementById('connectionReflection')?.value || '',
+                empathyReflection: document.getElementById('empathyReflection')?.value || '',
+                emotionDetective: document.getElementById('emotionDetective')?.value || '',
+                experienceTranslator: document.getElementById('experienceTranslator')?.value || '',
+                empathicResponse: document.getElementById('empathicResponse')?.value || '',
+                groupWisdom: document.getElementById('groupWisdom')?.value || '',
+                takeaway: document.getElementById('takeaway')?.value || '',
+                appreciation: document.getElementById('appreciation')?.value || '',
+                commitments: selectedCommitments
+            };
+            
+            let notesText = `TEEN RECOVERY SUPPORT GROUP - SESSION NOTES\n`;
+            notesText += `Building Empathy & Connection\n`;
+            notesText += `Date: ${notes.sessionDate}\n`;
+            notesText += `═══════════════════════════════════════════\n\n`;
+            
+            notesText += `🌤️ GROUNDING - Emoji Weather Report:\n`;
+            notesText += `My Internal Weather: ${notes.weatherEmojis.join(' ')}\n`;
+            notesText += `Body Awareness: ${notes.weatherReflection}\n\n`;
+            
+            notesText += `🍽️ CONNECTION MENU:\n`;
+            notesText += `${notes.connectionReflection}\n\n`;
+            
+            notesText += `🦸 EMPATHY SUPERPOWER LEARNING:\n`;
+            notesText += `My Empathy Reflections: ${notes.empathyReflection}\n\n`;
+            
+            notesText += `🎯 EMPATHY IN ACTION PRACTICE:\n`;
+            notesText += `Emotions I Detected: ${notes.emotionDetective}\n`;
+            notesText += `How I Connected: ${notes.experienceTranslator}\n`;
+            notesText += `My Empathic Response: ${notes.empathicResponse}\n`;
+            notesText += `Helpful vs. Not Helpful: ${notes.groupWisdom}\n\n`;
+            
+            notesText += `🎉 SESSION CLOSING:\n`;
+            notesText += `Key Takeaway About Empathy: ${notes.takeaway}\n`;
+            notesText += `Peer Appreciation: ${notes.appreciation}\n`;
+            notesText += `Empathy Commitments: ${notes.commitments.length} practices selected\n\n`;
+            
+            notesText += `BETWEEN SESSIONS:\n`;
+            notesText += `• Notice one moment daily where I practiced empathy\n`;
+            notesText += `• Ask someone how they're really feeling\n`;
+            notesText += `• Practice self-empathy when I struggle\n`;
+            notesText += `• Connect with feelings instead of judging\n\n`;
+            
+            notesText += `REMEMBER:\n`;
+            notesText += `You are not alone in your recovery journey. 💚\n`;
+            notesText += `Empathy is your superpower - it gets stronger with practice! 🌈\n`;
+            notesText += `Your story matters. You belong here. 🌟`;
+            
+            const blob = new Blob([notesText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `teen-recovery-empathy-notes-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function debugInit() {
+            addDebugLog('Starting enhanced app initialization...', 'info');
+            
+            try {
+                updateProgress();
+                setupEmojiSelection();
+                debugTogglePhase(1);
+                addDebugLog('Enhanced initialization complete!', 'success');
+            } catch (error) {
+                addDebugLog(`ERROR during initialization: ${error.message}`, 'error');
+            }
+        }
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebugLog('DOM Content Loaded - Enhanced version', 'success');
+            
+            try {
+                const appContainer = document.querySelector('.app-container');
+                const phaseContainers = document.querySelectorAll('.phase-container');
+                
+                addDebugLog(`App container: ${appContainer ? 'Found' : 'NOT FOUND'}`, appContainer ? 'success' : 'error');
+                addDebugLog(`Phase containers: ${phaseContainers.length} found`, 'info');
+                
+                if (!appContainer || phaseContainers.length === 0) {
+                    addDebugLog('CRITICAL ERROR: Missing essential elements!', 'error');
+                    return;
+                }
+                
+                debugInit();
+                
+            } catch (error) {
+                addDebugLog(`CRITICAL ERROR in DOMContentLoaded: ${error.message}`, 'error');
+            }
+        });
+
+        window.addEventListener('load', function() {
+            addDebugLog('Window load event fired (fallback)', 'info');
+            if (currentPhase === 1 && !document.getElementById('phase1')?.classList.contains('active')) {
+                addDebugLog('Running fallback initialization...', 'warning');
+                debugInit();
+            }
+        });
+
+        setTimeout(() => {
+            addDebugLog('Post-load functionality test complete. Try clicking phase headers!', 'info');
+        }, 1000);
+    </script>
+</body>
+</html>
